@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Life Balance Tracker</title>
+    <style>
+        :root {
+            --color-primary: #208090;
+            --color-primary-light: #32b8c6;
+            --color-primary-dark: #1a6470;
+            --color-success: #22c55e;
+            --color-warning: #f59e0b;
+            --color-danger: #ef4444;
+            --color-bg: #f8fafc;
+            --color-surface: #ffffff;
+            --color-text: #1e293b;
+            --color-text-secondary: #64748b;
+            --color-border: #e2e8f0;
+            --spacing-xs: 8px;
+            --spacing-sm: 12px;
+            --spacing-md: 16px;
+            --spacing-lg: 24px;
+            --spacing-xl: 32px;
+            --radius: 8px;
+            --radius-lg: 12px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--color-bg);
+            color: var(--color-text);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: var(--spacing-lg);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: var(--spacing-xl);
+        }
+
+        h1 {
+            font-size: 32px;
+            color: var(--color-primary);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .subtitle {
+            color: var(--color-text-secondary);
+            font-size: 16px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: var(--spacing-lg);
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .card {
+            background: var(--color-surface);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-lg);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            border: 1px solid var(--color-border);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: var(--spacing-md);
+            gap: var(--spacing-sm);
+        }
+
+        .card-icon {
+            font-size: 28px;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--color-text);
+        }
+
+        .card-subtitle {
+            font-size: 12px;
+            color: var(--color-text-secondary);
+            margin-top: var(--spacing-xs);
+        }
+
+        .form-group {
+            margin-bottom: var(--spacing-md);
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: var(--spacing-xs);
+            color: var(--color-text);
+        }
+
+        .score-input-group {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        input[type="range"] {
+            flex: 1;
+            height: 6px;
+            border-radius: 3px;
+            background: var(--color-border);
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--color-primary);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            background: var(--color-primary-dark);
+            transform: scale(1.2);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--color-primary);
+            cursor: pointer;
+            border: none;
+        }
+
+        .score-display {
+            min-width: 45px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 18px;
+            color: var(--color-primary);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--color-border);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: var(--spacing-xs);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--color-primary), var(--color-primary-light));
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--spacing-lg);
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .dashboard-card {
+            background: var(--color-surface);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-lg);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            border: 1px solid var(--color-border);
+        }
+
+        .wheel-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: var(--spacing-lg) 0;
+        }
+
+        svg {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--spacing-md);
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: var(--spacing-md);
+            background: var(--color-bg);
+            border-radius: var(--radius);
+            border: 1px solid var(--color-border);
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--color-primary);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--color-text-secondary);
+            margin-top: var(--spacing-xs);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: var(--spacing-sm);
+            margin-top: var(--spacing-lg);
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--color-primary);
+            color: white;
+            flex: 1;
+        }
+
+        .btn-primary:hover {
+            background: var(--color-primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(32, 128, 144, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--color-bg);
+            color: var(--color-primary);
+            border: 2px solid var(--color-primary);
+            flex: 1;
+        }
+
+        .btn-secondary:hover {
+            background: var(--color-primary);
+            color: white;
+        }
+
+        .alert {
+            padding: var(--spacing-md);
+            border-radius: var(--radius);
+            margin-bottom: var(--spacing-lg);
+            display: flex;
+            gap: var(--spacing-sm);
+            align-items: flex-start;
+        }
+
+        .alert-warning {
+            background: #fef3c7;
+            border: 1px solid #fcd34d;
+            color: #92400e;
+        }
+
+        .alert-success {
+            background: #dcfce7;
+            border: 1px solid #86efac;
+            color: #15803d;
+        }
+
+        .hint {
+            font-size: 12px;
+            color: var(--color-text-secondary);
+            margin-top: var(--spacing-xs);
+        }
+
+        .description {
+            font-size: 13px;
+            color: var(--color-text-secondary);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .insights {
+            background: linear-gradient(135deg, #208090 0%, #32b8c6 100%);
+            color: white;
+            padding: var(--spacing-lg);
+            border-radius: var(--radius-lg);
+            margin-top: var(--spacing-lg);
+        }
+
+        .insights h3 {
+            margin-bottom: var(--spacing-md);
+            font-size: 16px;
+        }
+
+        .insights p {
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .insights ul {
+            margin-left: var(--spacing-md);
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎯 Life Balance Tracker</h1>
+            <p class="subtitle">Digital Entrepreneur Edition - Track Progress Across All Life Areas</p>
+        </header>
+
+        <div id="burnoutAlert" class="alert alert-warning" style="display: none;">
+            <span>⚠️</span>
+            <div>
+                <strong>Burnout Risk Detected</strong>
+                <p>Your work hours are consuming most of your time. Consider redistributing hours to health, family, and personal growth.</p>
+            </div>
+        </div>
+
+        <div id="balanceAlert" class="alert alert-success" style="display: none;">
+            <span>✅</span>
+            <div>
+                <strong>Great Balance!</strong>
+                <p>You're maintaining a healthy distribution across life areas. Keep this momentum going!</p>
+            </div>
+        </div>
+
+        <div class="grid">
+            <!-- Business Card -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">💼</div>
+                    <div>
+                        <div class="card-title">Business</div>
+                        <div class="card-subtitle">8-10 hours typical daily</div>
+                    </div>
+                </div>
+                <p class="description">Rate your satisfaction with business growth, revenue, and productivity.</p>
+                <div class="form-group">
+                    <label>Satisfaction Score (0-10)</label>
+                    <div class="score-input-group">
+                        <input type="range" id="business" min="0" max="10" value="5" class="score-input">
+                        <div class="score-display" id="businessScore">5</div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="businessBar" style="width: 50%;"></div>
+                    </div>
+                    <div class="hint">Are you making progress on business goals?</div>
+                </div>
+            </div>
+
+            <!-- Health Card -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">💪</div>
+                    <div>
+                        <div class="card-title">Health</div>
+                        <div class="card-subtitle">Physical & Mental Fitness</div>
+                    </div>
+                </div>
+                <p class="description">Rate your exercise, nutrition, sleep quality, and mental wellbeing.</p>
+                <div class="form-group">
+                    <label>Satisfaction Score (0-10)</label>
+                    <div class="score-input-group">
+                        <input type="range" id="health" min="0" max="10" value="5" class="score-input">
+                        <div class="score-display" id="healthScore">5</div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="healthBar" style="width: 50%;"></div>
+                    </div>
+                    <div class="hint">Are you prioritizing sleep, exercise, and nutrition?</div>
+                </div>
+            </div>
+
+            <!-- Family & Relationships Card -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">👨‍👩‍👧‍👦</div>
+                    <div>
+                        <div class="card-title">Family & Relationships</div>
+                        <div class="card-subtitle">Quality Time & Connections</div>
+                    </div>
+                </div>
+                <p class="description">Rate your connections with family, friends, and loved ones.</p>
+                <div class="form-group">
+                    <label>Satisfaction Score (0-10)</label>
+                    <div class="score-input-group">
+                        <input type="range" id="family" min="0" max="10" value="5" class="score-input">
+                        <div class="score-display" id="familyScore">5</div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="familyBar" style="width: 50%;"></div>
+                    </div>
+                    <div class="hint">Are you spending quality time with loved ones?</div>
+                </div>
+            </div>
+
+            <!-- Personal Growth Card -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">📚</div>
+                    <div>
+                        <div class="card-title">Personal Growth</div>
+                        <div class="card-subtitle">Learning & Development</div>
+                    </div>
+                </div>
+                <p class="description">Rate your learning, skill development, and self-improvement activities.</p>
+                <div class="form-group">
+                    <label>Satisfaction Score (0-10)</label>
+                    <div class="score-input-group">
+                        <input type="range" id="growth" min="0" max="10" value="5" class="score-input">
+                        <div class="score-display" id="growthScore">5</div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="growthBar" style="width: 50%;"></div>
+                    </div>
+                    <div class="hint">Are you investing in your future?</div>
+                </div>
+            </div>
+
+            <!-- Recreation & Hobbies Card -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">🎮</div>
+                    <div>
+                        <div class="card-title">Recreation & Fun</div>
+                        <div class="card-subtitle">Leisure & Enjoyment</div>
+                    </div>
+                </div>
+                <p class="description">Rate your relaxation, hobbies, travel, and entertainment time.</p>
+                <div class="form-group">
+                    <label>Satisfaction Score (0-10)</label>
+                    <div class="score-input-group">
+                        <input type="range" id="recreation" min="0" max="10" value="5" class="score-input">
+                        <div class="score-display" id="recreationScore">5</div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="recreationBar" style="width: 50%;"></div>
+                    </div>
+                    <div class="hint">Are you taking time to relax and enjoy?</div>
+                </div>
+            </div>
+
+            <!-- Financial Security Card -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">💰</div>
+                    <div>
+                        <div class="card-title">Financial Security</div>
+                        <div class="card-subtitle">Money & Stability</div>
+                    </div>
+                </div>
+                <p class="description">Rate your financial stability, savings, and peace of mind about money.</p>
+                <div class="form-group">
+                    <label>Satisfaction Score (0-10)</label>
+                    <div class="score-input-group">
+                        <input type="range" id="financial" min="0" max="10" value="5" class="score-input">
+                        <div class="score-display" id="financialScore">5</div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="financialBar" style="width: 50%;"></div>
+                    </div>
+                    <div class="hint">Do you feel financially secure?</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard">
+            <!-- Overall Balance Chart -->
+            <div class="dashboard-card">
+                <h2 style="margin-bottom: var(--spacing-lg); color: var(--color-primary);">Your Life Balance Wheel</h2>
+                <div class="wheel-container">
+                    <svg width="280" height="280" viewBox="0 0 280 280">
+                        <!-- Background circle -->
+                        <circle cx="140" cy="140" r="120" fill="none" stroke="#e2e8f0" stroke-width="1" opacity="0.3"/>
+                        <circle cx="140" cy="140" r="90" fill="none" stroke="#e2e8f0" stroke-width="1" opacity="0.2"/>
+                        <circle cx="140" cy="140" r="60" fill="none" stroke="#e2e8f0" stroke-width="1" opacity="0.2"/>
+                        <circle cx="140" cy="140" r="30" fill="none" stroke="#e2e8f0" stroke-width="1" opacity="0.2"/>
+
+                        <!-- Wheel segments (6 life areas) -->
+                        <!-- Business (Top) -->
+                        <line x1="140" y1="140" x2="140" y2="20" stroke="#ccc" stroke-width="1"/>
+                        <text x="140" y="15" text-anchor="middle" font-size="11" fill="#64748b" font-weight="500">Business</text>
+
+                        <!-- Health (Top-right) -->
+                        <line x1="140" y1="140" x2="261" y2="60" stroke="#ccc" stroke-width="1"/>
+                        <text x="270" y="50" font-size="11" fill="#64748b" font-weight="500">Health</text>
+
+                        <!-- Recreation (Bottom-right) -->
+                        <line x1="140" y1="140" x2="261" y2="220" stroke="#ccc" stroke-width="1"/>
+                        <text x="270" y="235" font-size="11" fill="#64748b" font-weight="500">Recreation</text>
+
+                        <!-- Financial (Bottom) -->
+                        <line x1="140" y1="140" x2="140" y2="260" stroke="#ccc" stroke-width="1"/>
+                        <text x="140" y="268" text-anchor="middle" font-size="11" fill="#64748b" font-weight="500">Financial</text>
+
+                        <!-- Family (Bottom-left) -->
+                        <line x1="140" y1="140" x2="19" y2="220" stroke="#ccc" stroke-width="1"/>
+                        <text x="10" y="235" font-size="11" fill="#64748b" font-weight="500">Family</text>
+
+                        <!-- Growth (Top-left) -->
+                        <line x1="140" y1="140" x2="19" y2="60" stroke="#ccc" stroke-width="1"/>
+                        <text x="10" y="50" font-size="11" fill="#64748b" font-weight="500">Growth</text>
+
+                        <!-- Actual wheel polygon (will be updated via JavaScript) -->
+                        <polygon id="wheelPolygon" points="140,50 232,90 232,190 140,230 48,190 48,90" fill="#208090" fill-opacity="0.15" stroke="#208090" stroke-width="2"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Statistics -->
+            <div class="dashboard-card">
+                <h2 style="margin-bottom: var(--spacing-lg); color: var(--color-primary);">Key Metrics</h2>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-value" id="overallScore">30</div>
+                        <div class="stat-label">Overall Score</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="balanceScore">0</div>
+                        <div class="stat-label">Balance %</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="lowestArea">-</div>
+                        <div class="stat-label">Lowest Area</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="highestArea">-</div>
+                        <div class="stat-label">Highest Area</div>
+                    </div>
+                </div>
+
+                <div class="insights">
+                    <h3>💡 Your Progress Insights</h3>
+                    <div id="insightsText">
+                        <p>Start by rating each life area to see personalized insights about your balance and recommendations.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="button-group">
+            <button class="btn-primary" onclick="resetTracker()">Reset All Scores</button>
+            <button class="btn-secondary" onclick="exportData()">Download Progress</button>
+        </div>
+    </div>
+
+    <script>
+        const areas = ['business', 'health', 'family', 'growth', 'recreation', 'financial'];
+        const areaLabels = {
+            business: 'Business',
+            health: 'Health',
+            family: 'Family',
+            growth: 'Personal Growth',
+            recreation: 'Recreation',
+            financial: 'Financial Security'
+        };
+
+        // Initialize event listeners
+        areas.forEach(area => {
+            const input = document.getElementById(area);
+            input.addEventListener('input', (e) => {
+                updateScore(area, e.target.value);
+            });
+        });
+
+        function updateScore(area, value) {
+            const score = parseInt(value);
+            document.getElementById(area + 'Score').textContent = score;
+            
+            // Update progress bar
+            const barElement = document.getElementById(area + 'Bar');
+            barElement.style.width = (score * 10) + '%';
+
+            // Update wheel
+            updateWheel();
+
+            // Update metrics
+            updateMetrics();
+
+            // Check for alerts
+            checkBurnoutRisk();
+        }
+
+        function updateWheel() {
+            const scores = areas.map(area => parseInt(document.getElementById(area).value));
+            const maxRadius = 120;
+            
+            // Calculate polygon points for the wheel
+            const points = scores.map((score, index) => {
+                const angle = (index / scores.length) * 2 * Math.PI - Math.PI / 2;
+                const radius = (score / 10) * maxRadius;
+                const x = 140 + radius * Math.cos(angle);
+                const y = 140 + radius * Math.sin(angle);
+                return x + ',' + y;
+            }).join(' ');
+
+            document.getElementById('wheelPolygon').setAttribute('points', points);
+        }
+
+        function updateMetrics() {
+            const scores = areas.map(area => parseInt(document.getElementById(area).value));
+            const total = scores.reduce((a, b) => a + b, 0);
+            const average = Math.round(total / scores.length);
+            const maxScore = Math.max(...scores);
+            const minScore = Math.min(...scores);
+
+            document.getElementById('overallScore').textContent = average;
+
+            // Balance percentage (how smooth is the wheel)
+            const variance = scores.reduce((sum, score) => sum + Math.pow(score - average, 2), 0) / scores.length;
+            const standardDeviation = Math.sqrt(variance);
+            const balancePercentage = Math.max(0, Math.round(100 - (standardDeviation * 5)));
+            document.getElementById('balanceScore').textContent = balancePercentage + '%';
+
+            // Find lowest and highest areas
+            const lowestArea = areas[scores.indexOf(minScore)];
+            const highestArea = areas[scores.indexOf(maxScore)];
+            document.getElementById('lowestArea').textContent = areaLabels[lowestArea];
+            document.getElementById('highestArea').textContent = areaLabels[highestArea];
+
+            // Generate insights
+            generateInsights(scores, average, lowestArea, highestArea, balancePercentage);
+        }
+
+        function generateInsights(scores, average, lowestArea, highestArea, balancePercentage) {
+            const businessScore = scores[0];
+            const insightsDiv = document.getElementById('insightsText');
+            let insight = '';
+
+            if (businessScore >= 8) {
+                insight += '<p>✅ Your business is thriving! Focus on maintaining this momentum while preventing burnout.</p>';
+            } else if (businessScore >= 6) {
+                insight += '<p>📈 Your business is stable. Consider small optimizations to boost it further.</p>';
+            } else {
+                insight += '<p>⚠️ Your business needs attention. Allocate focused time to key priorities.</p>';
+            }
+
+            if (balancePercentage >= 70) {
+                insight += '<p>🎯 Excellent balance! Your life wheel is smooth. Keep this sustainable pace.</p>';
+            } else if (balancePercentage >= 50) {
+                insight += '<p>🔄 Some imbalance detected. Focus on strengthening ' + areaLabels[lowestArea].toLowerCase() + '.</p>';
+            } else {
+                insight += '<p>⚡ Significant imbalance. ' + areaLabels[lowestArea] + ' needs immediate attention to prevent burnout.</p>';
+            }
+
+            insight += '<ul style="margin-top: var(--spacing-sm);">';
+            if (scores[1] < 5) insight += '<li>💪 Schedule regular exercise and sleep to boost energy</li>';
+            if (scores[2] < 5) insight += '<li>👨‍👩‍👧‍👦 Dedicate weekly family time - consistency matters</li>';
+            if (scores[3] < 5) insight += '<li>📚 Invest 15-30 min daily in learning</li>';
+            if (scores[4] < 5) insight += '<li>🎮 Block recreation time in your calendar</li>';
+            if (scores[5] < 5) insight += '<li>💰 Review financial goals monthly</li>';
+            if (scores[0] > 8 && average < 6) insight += '<li>⚠️ Work-life balance alert: Delegate or reduce work hours slightly</li>';
+            insight += '</ul>';
+
+            insightsDiv.innerHTML = insight;
+        }
+
+        function checkBurnoutRisk() {
+            const businessScore = parseInt(document.getElementById('business').value);
+            const healthScore = parseInt(document.getElementById('health').value);
+            const familyScore = parseInt(document.getElementById('family').value);
+            const recreationScore = parseInt(document.getElementById('recreation').value);
+
+            const burnoutAlert = document.getElementById('burnoutAlert');
+            const balanceAlert = document.getElementById('balanceAlert');
+
+            if (businessScore >= 8 && (healthScore <= 4 || familyScore <= 4 || recreationScore <= 3)) {
+                burnoutAlert.style.display = 'flex';
+                balanceAlert.style.display = 'none';
+            } else if (parseInt(document.getElementById('overallScore').textContent) >= 7 && parseInt(document.getElementById('balanceScore').textContent) >= 70) {
+                balanceAlert.style.display = 'flex';
+                burnoutAlert.style.display = 'none';
+            } else {
+                burnoutAlert.style.display = 'none';
+                balanceAlert.style.display = 'none';
+            }
+        }
+
+        function resetTracker() {
+            if (confirm('Reset all scores to 5? Your previous scores will be cleared.')) {
+                areas.forEach(area => {
+                    document.getElementById(area).value = 5;
+                    updateScore(area, 5);
+                });
+            }
+        }
+
+        function exportData() {
+            const scores = areas.map(area => ({
+                area: areaLabels[area],
+                score: document.getElementById(area).value
+            }));
+            
+            const overall = document.getElementById('overallScore').textContent;
+            const balance = document.getElementById('balanceScore').textContent;
+            const date = new Date().toLocaleDateString();
+
+            let csv = 'Life Balance Tracker - ' + date + '\n\n';
+            csv += 'Life Area,Score (0-10)\n';
+            scores.forEach(item => {
+                csv += item.area + ',' + item.score + '\n';
+            });
+            csv += '\nOverall Score,' + overall + '\n';
+            csv += 'Balance Percentage,' + balance + '\n';
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'life-balance-' + date + '.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        }
+
+        // Initial calculations
+        updateMetrics();
+    </script>
+</body>
+</html>
